@@ -40,8 +40,18 @@ with subprocess.Popen([sys.executable, "-m", "uvicorn", "main:app", "--port", st
                 result = page.locator(f'article[data-decision="{expected}"]')
                 expect(result.get_by_text(label,exact=True)).to_be_visible(timeout=5000)
                 assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+            page.get_by_role("button", name="Monid OCR").click()
+            expect(page.get_by_text("Simulated OCR response · No request sent", exact=True)).to_be_visible()
+            expect(page.get_by_text("12.40 EUR", exact=False)).to_be_visible()
+            assert page.get_by_alt_text("Synthetic receipt image").evaluate("img => img.complete && img.naturalWidth === 400")
+            pdf = page.request.get(url + "/samples/monid-receipt.pdf")
+            assert pdf.ok and pdf.body().startswith(b"%PDF-")
+            page.get_by_role("button", name="Suomi").click()
+            expect(page.get_by_text("Simuloitu OCR-vastaus · Ei verkkokutsua", exact=True)).to_be_visible()
+            expect(page.get_by_text("12,40 EUR", exact=False)).to_be_visible()
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
             assert not errors, errors
             assert not unexpected, unexpected
-            print("Chromium: 3/3 decisions rendered by OpenUI; 375 px without horizontal overflow; zero nonlocal requests.")
+            print("Chromium: 4/4 cases rendered by OpenUI, including bilingual Monid simulation; 375 px without horizontal overflow; zero nonlocal requests.")
     finally:
         server.terminate()

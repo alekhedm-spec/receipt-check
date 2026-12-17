@@ -1,4 +1,4 @@
-"""Pure decision logic; this demo only uses fabricated, normalized readings."""
+"""Pure decision logic for normalized readings."""
 from dataclasses import dataclass
 from datetime import date
 import json
@@ -28,12 +28,14 @@ def decide(text: Reading, image: Reading, known: bool = False) -> Decision:
 
 reasons = {
     "en": {
+        "ocr_unreliable": "OCR did not return a reliable total. Review it manually.",
         "duplicate": "This file ID is already in the register. No new entry is needed.",
         "missing_total": "One reading is missing the total. Review it manually.",
         "mismatch": "The readings disagree on: {}. Review it manually.",
         "match": "Date, currency, and total match. Ready for a draft; nothing was saved.",
     },
     "fi": {
+        "ocr_unreliable": "Tekstintunnistus ei antanut luotettavaa summaa. Tarkista käsin.",
         "duplicate": "Tiedostotunniste löytyy jo rekisteristä. Uutta riviä ei tarvita.",
         "missing_total": "Toisesta lukutavasta puuttuu yhteissumma. Tarkista käsin.",
         "mismatch": "Ero lukutapojen välillä: {}. Tarkista käsin.",

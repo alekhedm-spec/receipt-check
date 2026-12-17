@@ -4,6 +4,7 @@ import { createLibrary, defineComponent, Renderer } from "@openuidev/react-lang"
 import { z } from "zod/v4";
 import "./style.css";
 
+const receiptImage = "/samples/monid-receipt.png";
 const words = {
   en: {
     title: "Receipt Check", eyebrow: "01 / RECEIPT REVIEW · LOCAL DEMO",
@@ -11,9 +12,12 @@ const words = {
     choose: "Choose a sample receipt", result: "Review result", pdf: "PDF text layer", image: "Visible receipt",
     conflict: "Conflicting totals", match: "Matching receipt", duplicate: "Duplicate receipt",
     REVIEW: "Needs review", DRAFT_READY: "Ready for draft", NO_NEW_ROW: "No new entry",
+    monid: "Monid OCR", evidence: "Synthetic receipt image", pdfLink: "Open demo PDF",
+    attribution: { simulation:"Simulated OCR response · No request sent", monid:"Result captured from Monid / Strale OCR",
+      unavailable:"No usable Monid result", uncertain:"Monid OCR was uncertain" },
     loading: "Checking…", failed: "Could not display the result. Nothing was saved.", language: "Language",
     preview: "Offline preview · Examples evaluated by Python",
-    live: "Synthetic readings · No OCR, model calls, or bookkeeping",
+    live: "Synthetic examples · No bookkeeping",
     christmas: "Merry Christmas and a Happy New Year!", signature: "Warm wishes from",
   },
   fi: {
@@ -22,9 +26,12 @@ const words = {
     choose: "Valitse esimerkkikuitti", result: "Tarkistuksen tulos", pdf: "PDF:n tekstikerros", image: "Kuitista nähty",
     conflict: "Eri summa", match: "Täsmäävä kuitti", duplicate: "Jo nähty kuitti",
     REVIEW: "Tarkista käsin", DRAFT_READY: "Valmis luonnokseksi", NO_NEW_ROW: "Ei uutta riviä",
+    monid: "Monid-tekstintunnistus", evidence: "Synteettinen kuittikuva", pdfLink: "Avaa testi-PDF",
+    attribution: { simulation:"Simuloitu OCR-vastaus · Ei verkkokutsua", monid:"Monid / Strale OCR:n palauttama tulos",
+      unavailable:"Monidilta ei saatu käyttökelpoista tulosta", uncertain:"Monidin tekstintunnistus oli epävarma" },
     loading: "Tarkistetaan…", failed: "Tarkistusta ei voitu näyttää. Mitään ei kirjattu.", language: "Kieli",
     preview: "Esikatselu · Pythonin valmiiksi laskemat esimerkit",
-    live: "Synteettiset lukemat · Ei OCR:ää, mallikutsuja tai kirjauksia",
+    live: "Synteettiset esimerkit · Ei kirjauksia",
     christmas: "Hyvää joulua ja onnellista uutta vuotta!", signature: "Terveisin",
   },
 };
@@ -46,7 +53,7 @@ const ReceiptDecision = defineComponent({
   },
 });
 const library = createLibrary({ components: [ReceiptDecision], root: "ReceiptDecision" });
-const cases = ["conflict", "match", "duplicate"];
+const cases = ["conflict", "match", "duplicate", "monid"];
 function App() {
   const [lang, setLang] = useState("en");
   const [selected, setSelected] = useState("conflict");
@@ -94,6 +101,12 @@ function App() {
       active.data ? <Renderer key={key} library={library} response={active.data.openui} isStreaming={false}
                         onError={errors => { if (errors.length) setRenderError(true); }} /> :
       <p role="status">{t.loading}</p>}
+      {selected === "monid" && active.data?.source && !renderError ? <figure className="ocr-proof">
+        <img src={window.KUITTIVAHTI_SAMPLE ?? receiptImage} alt={t.evidence} width="400" height="214" />
+        <figcaption><strong>{t.attribution[active.data.source] ?? t.attribution.unavailable}</strong>
+          {!window.KUITTIVAHTI_PREVIEW ? <p><a href="/samples/monid-receipt.pdf">{t.pdfLink}</a></p> : null}
+        </figcaption>
+      </figure> : null}
     </section>
     <footer><span>{window.KUITTIVAHTI_PREVIEW ? t.preview : t.live}</span><span>Python + FastAPI / OpenUI</span></footer>
     <aside className="holiday"><span aria-hidden="true">✦</span><div><strong>{t.christmas}</strong>
