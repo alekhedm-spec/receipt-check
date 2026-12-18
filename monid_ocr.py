@@ -29,6 +29,7 @@ TOTAL = re.compile(r"^[ \t]*(?:GRAND[ \t]+TOTAL|TOTAL|YHTEENSÄ)[ \t]*:?[ \t]*(?
 def extract_total(text: object) -> int | None:
     if not isinstance(text, str) or len(text) > 4000:
         return None
+    text = text.replace("\r\n", "\n").replace("\r", "\n")
     # More than one total line is ambiguous even if one of them parses.
     total_lines = re.findall(r"^[ \t]*(?:GRAND[ \t]+TOTAL|TOTAL|YHTEENSÄ)\b", text, re.I | re.M)
     matches = TOTAL.findall(text)

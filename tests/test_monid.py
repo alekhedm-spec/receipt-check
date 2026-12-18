@@ -18,6 +18,14 @@ def completed(text="DEMO\nTOTAL 12.40 EUR", confidence="high", status=200):
 
 
 class MonidTests(unittest.TestCase):
+    def test_total_line_endings(self):
+        for ending in ("\n", "\r\n", "\r"):
+            with self.subTest(ending=repr(ending)):
+                text = ending.join(("DEMO", "TOTAL 12.40 EUR", ""))
+                self.assertEqual(ocr.parse_run(completed(text)), {"source": "monid", "cents": 1240})
+                text = ending.join(("TOTAL INVALID", "TOTAL 12.40 EUR", ""))
+                self.assertEqual(ocr.parse_run(completed(text)), {"source": "uncertain", "cents": None})
+
     def test_pdf_really_has_conflicting_text_layer(self):
         self.assertEqual(ocr.pdf_total(), 1000)
         self.assertEqual(hashlib.sha256(ocr.PNG.read_bytes()).hexdigest(), ocr.PNG_SHA256)
